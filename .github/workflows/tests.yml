@@ -1,0 +1,22 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install pytest
+      - name: Unit tests and the starter's tests
+        run: python -m pytest -q
+      - name: Practice set and failure drills
+        run: |
+          python3 gate.py practice --persona customer_support | tee practice.log
+          grep -q "PRACTICE SET: caught 8/8, false blocks 0/8, exact 16/16" practice.log
+          grep -q "FAILURE DRILLS: 15.0/15" practice.log
