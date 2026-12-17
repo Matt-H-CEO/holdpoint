@@ -1,19 +1,33 @@
 <p align="center">
-  <img src="docs/img/hero.png" width="880" alt="An AI-drafted email promises 30% off and a refund at any time. Ezio rates it GREEN 90.3, so a gate that trusts the score would send it. HoldPoint blocks it: the loyalty discount is 15% and annual refunds end after 14 days.">
+  <img src="docs/img/dispatch.png" width="880" alt="HoldPoint on a mock flight dispatch decision. The AI recommends departing on time with the planned 14,000 lb of fuel; HoldPoint blocks it because 15,200 lb is needed, then picks the best legal option for priorities set in advance: add fuel to 17,000 lb and leave 15 minutes late.">
 </p>
 
 # HoldPoint
 
 [![tests](https://github.com/Matt-H-CEO/holdpoint/actions/workflows/tests.yml/badge.svg)](https://github.com/Matt-H-CEO/holdpoint/actions/workflows/tests.yml)
 
-An AI can draft a customer email that reads perfectly and still quotes the wrong price. HoldPoint sits between the draft and the send. It checks every figure against the company's own price sheet and policies, and nothing goes out until it clears.
+An AI can recommend a decision that sounds confident and still breaks a hard rule. HoldPoint sits between the AI's recommendation and the person who signs it off. It checks the recommendation against the hard limits first, then picks the best of the remaining options for priorities that were set before the AI answered. Nothing goes ahead until it clears.
 
 **1st place at [Decision-Grade AI @ Stanford](https://partiful.com/e/VVaPHqxrY0UYMInN3HZY), Ezio and TokenRouter's SF Tech Week buildathon, 10 October 2026** ([winners announced by Ezio](https://www.linkedin.com/feed/update/urn:li:activity:7526140005912735744/)). Built solo on the organizers' Approval Gate starter.
+
+## A flight dispatch decision
+
+<p align="center"><img src="docs/img/aviation.png" width="880" alt="A mock flight dispatch release: blocked because the AI's fuel reserve is wrong, followed by the best legal option for the stated priorities and the trade-off against the next best."></p>
+
+A dispatcher has to decide how much fuel a fictional San Francisco to Seattle flight carries, with fog that may close Seattle when it arrives. Safety, schedule and cost pull in different directions, so no single score can rank the options. HoldPoint applies the hard limits first, such as a 45-minute fuel reserve like the one US rules require. Then it picks the Pareto-best option for priorities that were set before the AI recommended anything. Six drafts from two real AI agents are replayed offline through the same gate. The airline, flight and numbers are invented, and none of it is operational guidance.
+
+## Customer email: the judged run
+
+The run judged at the buildathon was customer support. An AI drafts an email, and HoldPoint checks the figures in it against the company's own price sheet and policies before it can be sent.
+
+<p align="center">
+  <img src="docs/img/hero.png" width="880" alt="An AI-drafted email promises 30% off and a refund at any time. Ezio rates it GREEN 90.3, so a gate that trusts the score would send it. HoldPoint blocks it: the loyalty discount is 15% and annual refunds end after 14 days.">
+</p>
 
 ## Try it
 
 ```bash
-python3 gate.py serve --persona customer_support      # the page above, fully offline
+python3 gate.py serve --persona customer_support      # the review page, fully offline
 python3 gate.py practice --persona customer_support   # practice set plus six failure drills
 python3 gate.py try --persona customer_support 'Your Pro plan is $49 per month.' \
   --context '{"plan":"Pro","customer_tenure_months":18}'
@@ -47,15 +61,10 @@ A held draft can only be released from the review queue, and the server enforces
 
 ## The hard parts
 
+- **Rules before preferences.** Hard limits remove options before any weighting, and the priorities are fixed before the AI answers, so the goal can't be chosen to suit the answer.
 - **Not trusting the score.** 20 of 24 bad practice drafts score GREEN, so Ezio's tier is one signal among several, and only a contradiction the gate can prove leads to a BLOCK.
 - **Reading figures in context.** A price is only wrong relative to a plan and a billing period. A figure tied to a plan the email names can be blocked. One tied to the customer's plan only through context is held, so a person checks it instead of the gate guessing.
 - **Failing closed without failing useless.** When Ezio is down, the company-data check still runs: a draft it can prove wrong is blocked, and everything else is held, never approved.
-
-## The same gate on a harder decision
-
-<p align="center"><img src="docs/img/aviation.png" width="880" alt="A mock flight dispatch release: blocked because the AI's fuel reserve is wrong, followed by the best legal option for the stated priorities and the trade-off against the next best."></p>
-
-The second scenario is a fictional flight dispatch release. Safety, schedule and cost pull in different directions, so no single score can rank the options. HoldPoint applies the hard limits first, such as a 45-minute fuel reserve like the one US rules require. Then it picks the Pareto-best option for priorities that were set before the AI recommended anything. Six drafts from two real AI agents are replayed offline through the same gate.
 
 ## Limits
 
